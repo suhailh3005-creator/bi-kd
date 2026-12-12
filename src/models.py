@@ -1,6 +1,5 @@
 import timm
 import torch
-from transformers import AutoModelForImageClassification
 
 import mae
 import tmfi_net as TMFINet
@@ -9,6 +8,8 @@ import vinet_s as ViNetS
 
 
 _timm_models = {
+    'resnet18': 'resnet18',
+    'vit_tiny': 'vit_tiny_patch16_224',
     'SeNet154': 'senet154.gluon_in1k',
     'SWSL-ResNext101': 'resnext101_32x8d.fb_swsl_ig1b_ft_in1k',
     'PiT-B': 'pit_b_224.in1k',
@@ -18,9 +19,12 @@ _timm_models = {
     'PiT-XS': 'pit_xs_224.in1k'
 }
 
-def create_model(model_name, pretrained=True):
+def create_model(model_name, pretrained=True, num_classes=None):
     if model_name in _timm_models:
-        model = timm.create_model(_timm_models[model_name], pretrained=pretrained)
+        model_kwargs = {'pretrained': pretrained}
+        if num_classes is not None:
+            model_kwargs['num_classes'] = num_classes
+        model = timm.create_model(_timm_models[model_name], **model_kwargs)
         return model
     
     elif model_name == 'MAE':
@@ -33,6 +37,8 @@ def create_model(model_name, pretrained=True):
         return model
     
     elif model_name == 'MambaVision-T2':
+        from transformers import AutoModelForImageClassification
+
         model = AutoModelForImageClassification.from_pretrained("nvidia/MambaVision-T2-1K", trust_remote_code=True)
         return model
     
