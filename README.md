@@ -1,126 +1,8 @@
-# Simplifying Knowledge Transfer in Pretrained Models (TMLR 2025)
-Official PyTorch implementation | [Paper](https://openreview.net/pdf?id=eQ9AVtDaP3)
+# Bi-KD: CIFAR-10 Noise and Filtering Results
 
-## Abstract
+This repository implements bidirectional knowledge distillation across pretrained models. The table and plot below summarize the completed Seed 42 CIFAR-10 experiment: clean versus 20% noisy labels, with standard versus Top-1-filtered distillation.
 
-> Pretrained models are ubiquitous in the current deep learning landscape, offering strong
-results on a broad range of tasks. Recent works have shown that models differing in various 
-design choices exhibit categorically diverse generalization behavior, resulting in one
-model grasping distinct data-specific insights unavailable to the other. In this paper, we
-propose to leverage large publicly available model repositories as an auxiliary source of
-model improvements. We introduce a data partitioning strategy where pretrained models
-autonomously adopt either the role of a student, seeking knowledge, or that of a teacher,
-imparting knowledge. Experiments across various tasks demonstrate the effectiveness of
-our proposed approach. In image classification, we improved the performance of ViT-B
-by approximately 1.4% through bidirectional knowledge transfer with ViT-T. For semantic
-segmentation, our method boosted all evaluation metrics by enabling knowledge transfer
-both within and across backbone architectures. In video saliency prediction, our approach
-achieved a new state-of-the-art. We further extend our approach to knowledge transfer
-between multiple models, leading to considerable performance improvements for all model
-participants.
-
-## Setup
-### Option A — Conda (recommended for reproducibility)
-
-Create and activate the environment (name: `bi-kd`):
-
-```bash
-conda env create -f environment.yaml
-conda activate bi-kd
-```
-
-### Optiona B - pip
-
-```bash
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-NOTE: Refer to this [repo](https://github.com/NVlabs/MambaVision) for setting up environment for MambaVision-T2
-
-## Usage
-Add new models to model.py before using them.
-
-### Image Classification
-The experiments for Bi-KD can be run using:
-
-```bash
-bash scripts/train_bi_kd.sh --student_name STUDENT --teacher_name TEACHER
-```
-
-### CIFAR-10 noise/filter experiment
-
-The downloader follows the archive URL and binary record format used by the [TensorFlow Datasets CIFAR builder](https://github.com/tensorflow/datasets/blob/master/tensorflow_datasets/image_classification/cifar.py). It verifies the archive SHA-256 and extracts the five training batches and test batch under `<data-root>/cifar-10-batches-bin/`; TensorFlow itself is not required. The test split is evaluated only after model selection; a deterministic 10% split of the training data is used for validation. Noisy conditions apply seeded, symmetric 20% class-flip noise to training labels only.
-
-Run the four seed-42 conditions first:
-
-```bash
-bash scripts/download_cifar10_tfds_source.sh
-bash scripts/run_cifar10_bi_kd_matrix.sh stage1 --no_epochs 20 --batch_size 8
-```
-
-Review each run's `metrics.csv` before explicitly starting seeds 43 and 44:
-
-```bash
-STAGE1_VERIFIED=1 bash scripts/run_cifar10_bi_kd_matrix.sh stage2 --no_epochs 20 --batch_size 8
-```
-
-The runner uses an ImageNet-pretrained ViT-Tiny teacher and ResNet18 student. It writes epoch metrics and final test accuracy under `runs/cifar10_bi_kd/<condition>_seed<seed>/metrics.csv`; Stage 2 also writes `summary.csv` with sample mean and standard deviation across the three seeds. Set `PYTHON_BIN` if the active environment's Python executable is not on `PATH`.
-
-The experiments for transferring knowledge between 3 models can be run using:
-
-```bash
-bash scripts/train_tri_kd.sh --model_1 MODEL_1 --model_2 MODEL_2 --model_3 MODEL_3
-```
-
-The experiments for transferring knowledge between 4 models can be run using:
-
-```bash
-bash scripts/train_quad_kd.sh --model_1 MODEL_1 --model_2 MODEL_2 --model_3 MODEL_3 --model_$ MODEL_4
-```
-
-For transferring knowledge between ViT models, refer to this [fork](https://github.com/Syd-J/pytorch-image-models) of this [repo](https://github.com/huggingface/pytorch-image-models)
-
-### Semantic Segmentation
-For running experiments on semantic segmentation, refer to this [fork](https://github.com/Syd-J/Mask2Former) of this [repo](https://github.com/facebookresearch/Mask2Former)
-
-### Video Saliency Prediction
-The experiments for Bi-KD on video saliency prediction can be run using:
-
-```bash
-bash scripts/train_sal_bi_kd.sh DHF1K        # for experiments on DHF1K
-bash scripts/train_sal_bi_kd.sh Hollywood2   # for experiments on Hollywood2
-```
-
-The experiments for transferring knowledge between 3 models can be run using:
-
-```bash
-bash scripts/train_sal_tri_kd.sh DHF1K        # for experiments on DHF1K
-bash scripts/train_sal_tri_kd.sh Hollywood2   # for experiments on Hollywood2
-```
-
-NOTE: Refer to this [repo](https://github.com/ViNet-Saliency/vinet_v2) for evaluating ViNet-A & ViNet-S, and to this [repo](https://github.com/wusonghe/TMFI-Net) for evaluating TMFI-Net
-
-## Models
-Checkpoints for MAE and video saliency models can be found [here](https://iiithydresearch-my.sharepoint.com/:f:/g/personal/siddharth_jain_research_iiit_ac_in/EvP913lpZNRCqM7Prp4huYwBJQSc0gRqz9Knz-Y13qoqbw?e=V21u7A), move them to src/pretrained
-
-## Citation
-
-If your find this project useful in your research, please consider citing:
-
-```bibtex
-@article{
-jain2025simplifying,
-title={Simplifying Knowledge Transfer in Pretrained Models},
-author={Siddharth Jain and Shyamgopal Karthik and Vineet Gandhi},
-journal={Transactions on Machine Learning Research},
-issn={2835-8856},
-year={2025},
-url={https://openreview.net/pdf?id=eQ9AVtDaP3},
-}
-```
-
-## Seed 42 CIFAR-10 Test Matrix
+## Seed 42 Test Results
 
 | Condition | Noise | Top-1 Gate | ResNet-18 Test | ViT-Tiny Test |
 |---|---:|:---:|---:|---:|
@@ -129,49 +11,96 @@ url={https://openreview.net/pdf?id=eQ9AVtDaP3},
 | 20% Noise + Standard | 20% | No | 94.36% | 96.22% |
 | 20% Noise + Filtered | 20% | Yes | 94.29% | 95.92% |
 
-> **Best-val checkpoint test accuracy (CIFAR-10, Seed 42).** Top-1 gating yields +0.02% / -0.30% on ViT-Tiny — null test gain despite aggressive noisy-sample rejection.
+**Result:** Top-1 gating changed ViT-Tiny test accuracy by **+0.02 percentage points** on clean data and **-0.30 points** under 20% label noise. For ResNet-18, the changes were **-0.29** and **-0.07 points**, respectively. The noisy filtered condition sharply reduced noisy-sample retention, but did not improve test accuracy in this seed.
+
+## Continuous Noisy-Run Dynamics
+
+The plot compares the uninterrupted portion of each run: Noisy + Standard through Epoch 12 and Noisy + Filtered through Epoch 19. Filtered epochs 20 and resumed Standard epochs are intentionally excluded from this dynamics comparison.
+
+![Seed 42 noisy CIFAR-10 validation accuracy and noisy-sample retention across epochs](runs/cifar10_bi_kd/seed42_noisy_dynamics_epochs1-12_vs_epochs1-19.png)
+
+[Open the plot as PDF](runs/cifar10_bi_kd/seed42_noisy_dynamics_epochs1-12_vs_epochs1-19.pdf)
+
+## Audit Notes
+
+- **Run:** CIFAR-10, Seed 42; all four conditions have 20 unique epoch rows and one final-test row in their CSV.
+- **Optimizer:** Fixed AdamW learning rates: ViT-Tiny teacher `1e-5`, ResNet-18 student `1e-4`. No learning-rate scheduler or warm restarts were used.
+- **Checkpoint selection:** The final test evaluation reloads each model's best-validation checkpoint; it does not necessarily evaluate Epoch 20 weights.
+- **Validation/test separation:** A deterministic 10% holdout from CIFAR-10 training data is used for validation. The official 10,000-image test split is evaluated after model selection.
+- **Noise:** Seeded 20% symmetric class-flip noise is applied only to training labels; original labels are retained for noisy-sample diagnostics.
+- **Per-epoch CSVs:** `runs/cifar10_bi_kd/<condition>_seed42/metrics.csv` includes validation accuracy, teacher share, clean/noisy gate retention, noisy teacher accuracy against clean and observed labels, and final test accuracy.
+
+## Filtering Rule
+
+For each training example, the gate is enabled when the ViT-Tiny teacher's top-1 class agrees with the observed training label:
+
+```python
+gate = (vit_logits.argmax(dim=1) == observed_labels).float()
+applied_gate = gate if filtered else torch.ones_like(gate)
+distill_loss = (applied_gate * distill_per_sample).mean()
+```
+
+On a corrupted Cat image labeled Dog, a teacher prediction of Cat disagrees with the observed label. Standard Bi-KD still applies distillation; Top-1 filtering sets the distillation gate to zero, leaving the student's cross-entropy against Dog active.
 
 ```mermaid
 flowchart LR
     X["Corrupted image<br/>true label: Cat<br/>observed label: Dog"]
-
     subgraph Standard["Standard Bi-KD"]
-        S1["Teacher predicts Cat<br/>91% of time"]
-        S2["Cat prediction differs<br/>from observed label Dog"]
-        S3["Distillation stays ON"]
-        S4["Student receives soft<br/>Cat probabilities"]
-        S5["Student is buffered against<br/>CE(pred, Dog)"]
-        S1 --> S2 --> S3 --> S4 --> S5
+        S1["Teacher predicts Cat"] --> S2["Disagrees with Dog"] --> S3["Distillation stays on"] --> S4["Student receives soft Cat probabilities"]
     end
-
     subgraph Filtered["Top-1 Filtered Bi-KD"]
-        F1["Teacher predicts Cat"]
-        F2["Cat prediction differs<br/>from observed label Dog"]
-        F3["Top-1 gate = 0"]
-        F4["Distillation coefficient is zero"]
-        F5["Student receives only<br/>CE(pred, Dog)"]
-        F6["Faster memorization of<br/>the wrong Dog label"]
-        F1 --> F2 --> F3 --> F4 --> F5 --> F6
+        F1["Teacher predicts Cat"] --> F2["Disagrees with Dog"] --> F3["Gate = 0"] --> F4["Student learns from CE(pred, Dog) only"]
     end
-
     X --> S1
     X --> F1
 ```
 
-## Top-1 Agreement Gate
+## Reproduce the CIFAR-10 Matrix
 
-```python
-# Keep distillation for an image only when the ViT-Tiny teacher agrees
-# with the observed training label at top-1.
-gate = (vit_logits.argmax(dim=1) == observed_labels).float()
-applied_gate = gate if filtered else torch.ones_like(gate)
+The downloader uses the CIFAR-10 binary archive and record format referenced by the [TensorFlow Datasets CIFAR builder](https://github.com/tensorflow/datasets/blob/master/tensorflow_datasets/image_classification/cifar.py). TensorFlow is not required. Data is extracted under `data/cifar-10-batches-bin/`.
 
-distill_loss = (applied_gate * distill_per_sample).mean()
+Run the four Seed 42 conditions first, then inspect each run's CSV before launching later seeds:
+
+```bash
+bash scripts/download_cifar10_tfds_source.sh
+PYTHON_BIN=/path/to/python bash scripts/run_cifar10_bi_kd_matrix.sh stage1 --no_epochs 20 --batch_size 32
+STAGE1_VERIFIED=1 PYTHON_BIN=/path/to/python bash scripts/run_cifar10_bi_kd_matrix.sh stage2 --no_epochs 20 --batch_size 32
 ```
 
-> **Log audit**
->
-> - **20 unique epochs/CSV**
-> - **Fixed AdamW:** Teacher `1e-5`, Student `1e-4`
-> - **No LR scheduler**
-> - **Final test:** separate `best_val` ViT-Tiny and ResNet-18 checkpoints are reloaded before untouched CIFAR-10 test evaluation.
+The runner uses an ImageNet-pretrained ViT-Tiny teacher and ResNet-18 student. Stage 2 runs Seeds 43 and 44 and writes a three-seed summary. Set `DATA_ROOT` or `OUTPUT_DIR` to override defaults.
+
+## Repository
+
+This is the official implementation of [Simplifying Knowledge Transfer in Pretrained Models](https://openreview.net/pdf?id=eQ9AVtDaP3), published in TMLR 2025. The paper's method lets pretrained models dynamically take teacher and student roles during bidirectional knowledge transfer.
+
+### Setup
+
+```bash
+conda env create -f environment.yml
+conda activate bi-kd
+```
+
+Alternatively, install Python dependencies with `pip install -r requirements.txt`. Some optional models have additional setup requirements; see the [MambaVision repository](https://github.com/NVlabs/MambaVision).
+
+### Other experiment entry points
+
+- Image classification: `bash scripts/train_bi_kd.sh --student_name STUDENT --teacher_name TEACHER`
+- Three-model transfer: `bash scripts/train_tri_kd.sh --model_1 MODEL_1 --model_2 MODEL_2 --model_3 MODEL_3`
+- Four-model transfer: `bash scripts/train_quad_kd.sh --model_1 MODEL_1 --model_2 MODEL_2 --model_3 MODEL_3 --model_4 MODEL_4`
+- Video saliency: `bash scripts/train_sal_bi_kd.sh DHF1K` or `Hollywood2`
+- Three-model video saliency: `bash scripts/train_sal_tri_kd.sh DHF1K` or `Hollywood2`
+
+For ViT transfer experiments, see the [pytorch-image-models fork](https://github.com/Syd-J/pytorch-image-models). For semantic segmentation, see the [Mask2Former fork](https://github.com/Syd-J/Mask2Former). Video saliency evaluation references: [ViNet](https://github.com/ViNet-Saliency/vinet_v2) and [TMFI-Net](https://github.com/wusonghe/TMFI-Net).
+
+### Citation
+
+```bibtex
+@article{jain2025simplifying,
+  title={Simplifying Knowledge Transfer in Pretrained Models},
+  author={Siddharth Jain and Shyamgopal Karthik and Vineet Gandhi},
+  journal={Transactions on Machine Learning Research},
+  issn={2835-8856},
+  year={2025},
+  url={https://openreview.net/forum?id=eQ9AVtDaP3}
+}
+```
